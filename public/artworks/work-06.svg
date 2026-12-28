@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860">
+  <defs>
+    <filter id="wcPaper6" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="ink6" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <linearGradient id="twilightSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3E5871" stop-opacity="0.42" />
+      <stop offset="52%" stop-color="#8B7A69" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#E8DFD1" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="860" fill="#F9F7F2" />
+
+  <g filter="url(#wcPaper6)">
+    <rect x="110" y="130" width="980" height="440" fill="url(#twilightSky)" />
+  </g>
+
+  <g filter="url(#ink6)" fill="#141414" font-family="'Noto Serif KR', serif" font-weight="500">
+    <text x="600" y="345" text-anchor="middle" font-size="52">빠르게 걷던 발걸음을 멈추고</text>
+    <text x="600" y="435" text-anchor="middle" font-size="60" font-weight="600">오늘의 하늘을 올려다본다</text>
+  </g>
+
+  <g transform="translate(205, 665)">
+    <rect width="60" height="60" fill="#B22222" />
+    <rect x="4" y="4" width="52" height="52" fill="none" stroke="#F9F7F2" stroke-width="1.8" />
+    <text x="30" y="26" text-anchor="middle" fill="#F9F7F2" font-family="serif" font-size="16" font-weight="700">신순</text>
+    <text x="30" y="48" text-anchor="middle" fill="#F9F7F2" font-family="serif" font-size="16" font-weight="700">애인</text>
+  </g>
+</svg>

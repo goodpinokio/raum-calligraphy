@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1080" viewBox="0 0 900 1080">
+  <defs>
+    <filter id="wcPaper2" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="ink2" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <radialGradient id="festiveGlow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#F8E4B7" stop-opacity="0.65" />
+      <stop offset="60%" stop-color="#D7E0D3" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FAF7F0" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="1080" fill="#FAF8F2" />
+  <circle cx="450" cy="430" r="360" fill="url(#festiveGlow)" />
+
+  <!-- Botanical Watercolor Wreath -->
+  <g filter="url(#wcPaper2)" fill="none" stroke-linecap="round">
+    <circle cx="450" cy="420" r="215" stroke="#4D6B53" stroke-width="26" opacity="0.46" />
+    <circle cx="450" cy="420" r="208" stroke="#2E4C36" stroke-width="11" stroke-dasharray="28 14 44 10" opacity="0.72" />
+    <circle cx="450" cy="420" r="224" stroke="#6E8C68" stroke-width="9" stroke-dasharray="18 22 36 14" opacity="0.62" />
+
+    <!-- Botanical leaf clusters -->
+    <g fill="#3B5D42" stroke="none" opacity="0.74">
+      <ellipse cx="265" cy="310" rx="22" ry="9" transform="rotate(-35 265 310)" />
+      <ellipse cx="242" cy="435" rx="24" ry="9" transform="rotate(-85 242 435)" />
+      <ellipse cx="325" cy="595" rx="22" ry="9" transform="rotate(35 325 595)" />
+      <ellipse cx="585" cy="595" rx="22" ry="9" transform="rotate(-35 585 595)" />
+      <ellipse cx="662" cy="435" rx="24" ry="9" transform="rotate(85 662 435)" />
+      <ellipse cx="628" cy="295" rx="22" ry="9" transform="rotate(38 628 295)" />
+      <ellipse cx="450" cy="202" rx="26" ry="10" />
+    </g>
+
+    <!-- Warm Red Holly Berries & Gold Dust -->
+    <g fill="#B22222" stroke="none" opacity="0.88">
+      <circle cx="310" cy="260" r="10" />
+      <circle cx="326" cy="272" r="7" />
+      <circle cx="605" cy="270" r="9" />
+      <circle cx="622" cy="285" r="7" />
+      <circle cx="248" cy="505" r="10" />
+      <circle cx="652" cy="512" r="10" />
+      <circle cx="455" cy="635" r="9" />
+      <circle cx="472" cy="628" r="7" />
+    </g>
+    <g fill="#D4A143" stroke="none" opacity="0.72">
+      <circle cx="390" cy="212" r="6" />
+      <circle cx="525" cy="218" r="7" />
+      <circle cx="235" cy="370" r="6" />
+      <circle cx="668" cy="372" r="6" />
+      <circle cx="380" cy="618" r="6" />
+      <circle cx="545" cy="615" r="6" />
+    </g>
+  </g>
+
+  <!-- Calligraphy inside Wreath -->
+  <g filter="url(#ink2)" fill="#161614" font-family="'Noto Serif KR', serif" font-weight="500">
+    <text x="450" y="388" text-anchor="middle" font-size="56">평온함이</text>
+    <text x="450" y="468" text-anchor="middle" font-size="48">당신과 함께하기를</text>
+  </g>
+
+  <!-- Caption & Seal -->
+  <text x="450" y="810" text-anchor="middle" fill="#6B6965" font-family="'Cormorant Garamond', serif" font-style="italic" font-size="26" letter-spacing="3">May Peace Be With You</text>
+
+  <g transform="translate(422, 875)">
+    <rect width="56" height="56" fill="#B22222" />
+    <rect x="4" y="4" width="48" height="48" fill="none" stroke="#FAF8F2" stroke-width="1.8" />
+    <text x="28" y="24" text-anchor="middle" fill="#FAF8F2" font-family="serif" font-size="15" font-weight="700">신순</text>
+    <text x="28" y="45" text-anchor="middle" fill="#FAF8F2" font-family="serif" font-size="15" font-weight="700">애인</text>
+  </g>
+</svg>

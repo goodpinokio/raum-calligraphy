@@ -1,0 +1,31 @@
+{
+  "name": "RAUM | 라움 신순애 수채화 캘리그래피 아카이브",
+  "short_name": "RAUM 라움",
+  "description": "수채화 캘리그래피 작가 겸 강사 신순애의 프리미엄 아트북 & 현대미술관 디지털 아카이브",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

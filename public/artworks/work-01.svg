@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <defs>
+    <filter id="wcPaper1" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="4" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="ink1" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <radialGradient id="sunsetSun" cx="56%" cy="34%" r="44%">
+      <stop offset="0%" stop-color="#F6C453" stop-opacity="0.88" />
+      <stop offset="42%" stop-color="#E57A35" stop-opacity="0.64" />
+      <stop offset="76%" stop-color="#C8552D" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#FBF8F1" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="amberWash" x1="10%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#F4B254" stop-opacity="0.45" />
+      <stop offset="52%" stop-color="#D96B2B" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#9A5B32" stop-opacity="0.14" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cold-press watercolor paper base -->
+  <rect width="900" height="1200" fill="#FAF7F0" />
+
+  <!-- Warm Sunset Watercolor Bloom -->
+  <g filter="url(#wcPaper1)">
+    <ellipse cx="480" cy="430" rx="340" ry="300" fill="url(#sunsetSun)" />
+    <path d="M 110 560 Q 340 430, 560 520 T 830 470 L 830 780 Q 560 850, 290 790 T 110 740 Z" fill="url(#amberWash)" />
+    <circle cx="525" cy="340" r="88" fill="#FBE07A" opacity="0.62" />
+  </g>
+
+  <!-- Delicate Autumn Reeds (갈대) -->
+  <g fill="none" stroke="#5A3A22" stroke-linecap="round" opacity="0.78">
+    <path d="M 175 1040 Q 210 810, 275 565" stroke-width="3.5" />
+    <path d="M 225 1045 Q 260 820, 315 620" stroke-width="2.5" />
+    <path d="M 675 1045 Q 640 845, 590 675" stroke-width="3" />
+    <!-- Reed plumes -->
+    <g stroke="#7A4F2B" stroke-width="6" opacity="0.68">
+      <path d="M 275 565 C 290 525, 318 495, 340 482" />
+      <path d="M 270 572 C 260 532, 272 505, 292 490" />
+      <path d="M 315 620 C 335 585, 355 560, 378 548" />
+      <path d="M 590 675 C 572 640, 558 615, 540 598" />
+    </g>
+  </g>
+
+  <!-- Bold Expressive Sumi Ink Calligraphy -->
+  <g filter="url(#ink1)" fill="#161412" font-family="'Noto Serif KR', 'Batang', serif" font-weight="600">
+    <text x="450" y="695" text-anchor="middle" font-size="64" letter-spacing="-2">인생은 가을과 같다</text>
+    <text x="450" y="792" text-anchor="middle" font-size="72" letter-spacing="-1">짧지만 다채롭다</text>
+  </g>
+
+  <!-- Energetic Brush Accent Stroke beneath phrase -->
+  <g filter="url(#ink1)" fill="none" stroke="#161412" stroke-linecap="round">
+    <path d="M 230 835 Q 460 818, 685 838" stroke-width="8" opacity="0.72" />
+  </g>
+
+  <!-- Artist Signature & Red Seal (신순애) -->
+  <text x="645" y="962" fill="#4E4A45" font-family="'Noto Serif KR', serif" font-size="22" letter-spacing="4">라움 신순애</text>
+  <g transform="translate(692, 985)">
+    <rect width="58" height="58" fill="#B22222" />
+    <rect x="4" y="4" width="50" height="50" fill="none" stroke="#FAF7F0" stroke-width="1.8" />
+    <text x="29" y="25" text-anchor="middle" fill="#FAF7F0" font-family="serif" font-size="16" font-weight="700">신순</text>
+    <text x="29" y="46" text-anchor="middle" fill="#FAF7F0" font-family="serif" font-size="16" font-weight="700">애인</text>
+  </g>
+</svg>
