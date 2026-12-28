@@ -15,6 +15,7 @@ export interface Artwork {
   status: ArtworkStatus;
   price: number;
   imageUrl: string;
+  videoUrl?: string;
   accentColor: string;
   calligraphyText: string;
   oneLiner?: string;
@@ -23,6 +24,18 @@ export interface Artwork {
   featured: boolean;
   isHero: boolean;
   createdAt: string;
+}
+
+export interface SiteSettings {
+  brandName: string;
+  brandSubtext: string;
+  artistName: string;
+  artistBio: string;
+  classGuide: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  contactEmail: string;
+  classHours: string;
 }
 
 export type JournalCategory = '작업 노트' | '수업 일상' | '전시 기록';
@@ -94,6 +107,12 @@ export interface ArchiveRepository {
   getClassInquiries(): Promise<ClassInquiry[]>;
   createClassInquiry(inquiry: Omit<ClassInquiry, 'id' | 'createdAt'>): Promise<ClassInquiry>;
   deleteClassInquiry(id: string): Promise<void>;
+
+  // Site Settings & Admin Passcode
+  getSiteSettings(): Promise<SiteSettings>;
+  saveSiteSettings(settings: SiteSettings): Promise<SiteSettings>;
+  verifyAdminPassword(password: string): Promise<boolean>;
+  changeAdminPassword(currentPassword: string, newPassword: string): Promise<{ ok: boolean; error?: string }>;
 
   resetSeedData(): Promise<void>;
 }

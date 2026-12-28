@@ -4,11 +4,14 @@ import {
   CheckCircle2,
   Edit3,
   ExternalLink,
+  Film,
   KeyRound,
   Lock,
   LogOut,
   Plus,
   RefreshCw,
+  Settings,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -25,7 +28,14 @@ import {
   type InquiryStatus,
   type JournalCategory,
   type JournalPost,
+  type SiteSettings,
 } from '../services/storage';
+import { DEFAULT_SITE_SETTINGS } from '../services/storage/seedData';
+import {
+  saveVideoFileToStore,
+  useResolvedVideoUrl,
+} from '../services/storage/mediaStore';
+import { useSiteSettings } from '../context/useSiteSettings';
 import {
   analyzeArtworkWithAI,
   getSavedGeminiKey,
@@ -38,9 +48,8 @@ import {
 } from '../utils/colorExtractor';
 import { formatDateKr, formatKrw, MOOD_META } from '../utils/format';
 
-type AdminTab = 'works' | 'journal' | 'inquiries';
+type AdminTab = 'works' | 'journal' | 'inquiries' | 'settings';
 
-const ADMIN_PASSCODE = '1234';
 const SESSION_KEY = 'raum_admin_unlocked';
 
 const EMPTY_ARTWORK_FORM: Omit<Artwork, 'id' | 'createdAt'> & { id?: string } = {
@@ -54,6 +63,7 @@ const EMPTY_ARTWORK_FORM: Omit<Artwork, 'id' | 'createdAt'> & { id?: string } = 
   status: 'available',
   price: 680000,
   imageUrl: '/artworks/work-01.svg',
+  videoUrl: undefined,
   accentColor: '#E57A35',
   calligraphyText: '',
   oneLiner: '',
@@ -76,6 +86,7 @@ const EMPTY_JOURNAL_FORM: Omit<JournalPost, 'id' | 'publishedAt'> & {
 };
 
 export function AdminPage() {
+  const { settings, updateSettings, refreshSettings } = useSiteSettings();
   const [unlocked, setUnlocked] = useState(
     () => sessionStorage.getItem(SESSION_KEY) === 'true'
   );
@@ -98,12 +109,26 @@ export function AdminPage() {
   const [workForm, setWorkForm] = useState(EMPTY_ARTWORK_FORM);
   const [extractedPalette, setExtractedPalette] = useState<string[]>([]);
   const [analyzingAI, setAnalyzingAI] = useState(false);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [aiJournalDraft, setAiJournalDraft] = useState('');
   const [aiNotice, setAiNotice] = useState('');
+  const resolvedPreviewVideo = useResolvedVideoUrl(workForm.videoUrl);
 
   // Journal Form State
   const [editingPost, setEditingPost] = useState(false);
   const [postForm, setPostForm] = useState(EMPTY_JOURNAL_FORM);
+
+  // Site Settings Form State
+  const [draftSettings, setDraftSettings] = useState<SiteSettings | null>(null);
+  const settingsForm = draftSettings ?? settings ?? DEFAULT_SITE_SETTINGS;
+  const updateSettingsField = (patch: Partial<SiteSettings>) =>
+    setDraftSettings((prev) => ({ ...(prev ?? settings), ...patch }));
+
+  // Admin Password Change State
+  const [currentPwd, setCurrentPwd] = useState('');
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
+  const [pwdMsg, setPwdMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -143,9 +168,10 @@ export function AdminPage() {
     };
   }, [unlocked]);
 
-  const handleUnlock = (e: FormEvent) => {
+  const handleUnlock = async (e: FormEvent) => {
     e.preventDefault();
-    if (passInput === ADMIN_PASSCODE) {
+    const ok = await archiveRepo.verifyAdminPassword(passInput);
+    if (ok) {
       sessionStorage.setItem(SESSION_KEY, 'true');
       setUnlocked(true);
       setAuthError('');
@@ -181,6 +207,21 @@ export function AdminPage() {
       showToast('작품 이미지 업로드 및 Canvas 대표 컬러 추출 완료');
     } catch {
       showToast('이미지 처리 중 오류가 발생했습니다.');
+    }
+  };
+
+  const handleWorkVideoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(true);
+    try {
+      const storedRef = await saveVideoFileToStore(file);
+      setWorkForm((prev) => ({ ...prev, videoUrl: storedRef }));
+      showToast('작품 라이브 영상(MP4/WebM)이 등록되었습니다.');
+    } catch {
+      showToast('영상 파일 등록 중 오류가 발생했습니다.');
+    } finally {
+      setUploadingVideo(false);
     }
   };
 
@@ -246,7 +287,7 @@ export function AdminPage() {
   };
 
   const handleEditWork = (work: Artwork) => {
-    setWorkForm({ ...work, oneLiner: work.oneLiner || '' });
+    setWorkForm({ ...work, oneLiner: work.oneLiner || '', videoUrl: work.videoUrl });
     setExtractedPalette([work.accentColor]);
     setAiJournalDraft('');
     setAiNotice('');
@@ -319,11 +360,39 @@ export function AdminPage() {
     await loadAll();
   };
 
+  const handleSaveSiteSettings = async (e: FormEvent) => {
+    e.preventDefault();
+    await updateSettings(settingsForm);
+    setDraftSettings(null);
+    showToast('사이트 정보가 저장되어 헤더·푸터·Contact에 즉시 반영되었습니다.');
+  };
+
+  const handleChangePassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (newPwd !== confirmPwd) {
+      setPwdMsg({ ok: false, text: '새 비밀번호와 확인 입력이 일치하지 않습니다.' });
+      return;
+    }
+    const res = await archiveRepo.changeAdminPassword(currentPwd, newPwd);
+    if (!res.ok) {
+      setPwdMsg({ ok: false, text: res.error || '비밀번호 변경에 실패했습니다.' });
+      return;
+    }
+    setCurrentPwd('');
+    setNewPwd('');
+    setConfirmPwd('');
+    setPwdMsg({
+      ok: true,
+      text: '관리자 비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호가 적용됩니다.',
+    });
+    showToast('관리자 비밀번호가 변경되었습니다.');
+  };
+
   const handleResetSeed = async () => {
     if (!window.confirm('신순애(RAUM) 초기 샘플 작품 6점과 저널 3편으로 초기화하시겠습니까?'))
       return;
     await archiveRepo.resetSeedData();
-    await loadAll();
+    await Promise.all([loadAll(), refreshSettings()]);
     showToast('RAUM 초기 샘플 데이터로 복원되었습니다.');
   };
 
@@ -342,7 +411,7 @@ export function AdminPage() {
           </div>
 
           <p className="text-xs leading-relaxed text-[#6B6965]">
-            작품 등록, Google Gemini 무료 AI 작품 분석, 저널 발행 및 소장 신청을
+            작품 등록, Google Gemini 무료 AI 작품 분석, 저널 발행 및 사이트 설정을
             관리하는 공간입니다. (초기 비밀번호: <strong className="text-[#141414]">1234</strong>)
           </p>
 
@@ -353,7 +422,7 @@ export function AdminPage() {
                 type="password"
                 value={passInput}
                 onChange={(e) => setPassInput(e.target.value)}
-                placeholder="1234"
+                placeholder="비밀번호 입력"
                 autoFocus
                 className="w-full border-b border-[#E6E4DF] bg-transparent py-2.5 text-sm focus:border-[#141414] focus:outline-none"
               />
@@ -378,7 +447,7 @@ export function AdminPage() {
         <div className="pb-6 border-b border-[#E6E4DF] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-[10px] tracking-[0.24em] uppercase text-[#B22222]">
-              RAUM · Artist &amp; Curator Dashboard
+              {settings.brandName} · Artist &amp; Curator Dashboard
             </p>
             <h1 className="mt-1 font-display text-3xl sm:text-4xl font-light tracking-[0.06em]">
               Studio Management
@@ -451,7 +520,7 @@ export function AdminPage() {
         )}
 
         {/* Navigation Hairline Tabs */}
-        <div className="flex flex-wrap border-b border-[#E6E4DF] gap-8">
+        <div className="flex flex-wrap border-b border-[#E6E4DF] gap-7 sm:gap-9">
           {[
             { id: 'works' as const, label: `작품 관리 (${artworks.length})` },
             { id: 'journal' as const, label: `저널 관리 (${posts.length})` },
@@ -459,6 +528,7 @@ export function AdminPage() {
               id: 'inquiries' as const,
               label: `소장·출강 문의 (${inquiries.length + classInquiries.length})`,
             },
+            { id: 'settings' as const, label: '사이트 설정' },
           ].map((item) => (
             <button
               key={item.id}
@@ -483,7 +553,7 @@ export function AdminPage() {
           <div className="space-y-8">
             <div className="flex items-center justify-between gap-4">
               <p className="text-xs text-[#6B6965]">
-                작품 이미지를 올리고 &lsquo;AI 작품 분석&rsquo;을 누르면 문구 OCR·한 줄 평·분위기가 자동 채워집니다.
+                작품 이미지를 올리고 &lsquo;AI 작품 분석&rsquo;을 누르면 문구 OCR·한 줄 평·분위기가 자동 채워집니다. MP4/WebM 라이브 영상도 함께 등록할 수 있습니다.
               </p>
               {!editingWork && (
                 <button
@@ -522,7 +592,7 @@ export function AdminPage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  {/* Image Upload + AI Analysis Button */}
+                  {/* Image + Optional Video Upload + AI Analysis Button */}
                   <div className="lg:col-span-5 space-y-4">
                     <div className="aspect-[3/4] border border-[#E6E4DF] bg-[#121212] flex items-center justify-center p-4 overflow-hidden">
                       <img
@@ -553,6 +623,55 @@ export function AdminPage() {
                         <Sparkles className="h-3.5 w-3.5" />
                         {analyzingAI ? 'AI 분석 중...' : 'AI 작품 분석'}
                       </button>
+                    </div>
+
+                    {/* Optional MP4 / WebM Live Art Video Upload */}
+                    <div className="border border-[#E6E4DF] p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#141414]">
+                          <Film className="h-3.5 w-3.5 text-[#B22222]" />
+                          라이브 영상 업로드 (선택 · MP4/WebM)
+                        </span>
+                        {workForm.videoUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWorkForm((p) => ({ ...p, videoUrl: undefined }))
+                            }
+                            className="text-[11px] text-[#B22222] hover:underline cursor-pointer"
+                          >
+                            영상 제거
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-[#6B6965] leading-relaxed">
+                        외부 AI 툴로 만든 짧은 MP4/WebM 영상이 있다면 등록하세요. 상세
+                        뷰어와 전시관 모드에서 자동 반복 재생됩니다.
+                      </p>
+
+                      <label className="inline-flex items-center gap-2 border border-[#E6E4DF] px-3.5 py-2 text-xs text-[#141414] hover:border-[#141414] transition-colors cursor-pointer">
+                        <Upload className="h-3.5 w-3.5" />
+                        {uploadingVideo ? '저장 중...' : 'MP4 / WebM 파일 선택'}
+                        <input
+                          type="file"
+                          accept="video/mp4,video/webm"
+                          onChange={handleWorkVideoUpload}
+                          className="hidden"
+                        />
+                      </label>
+
+                      {resolvedPreviewVideo && (
+                        <div className="bg-[#121212] p-2">
+                          <video
+                            src={resolvedPreviewVideo}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            className="w-full max-h-40 object-contain"
+                          />
+                        </div>
+                      )}
                     </div>
 
                     {aiNotice && (
@@ -687,7 +806,7 @@ export function AdminPage() {
 
                     <div>
                       <label className="block text-[11px] text-[#6B6965] mb-1.5">
-                        분위기 스포트라이트 연출 (warm / calm / festive)
+                        분위기 스포트라이트 &amp; 라이브 모션 (warm / calm / festive)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         {(['warm', 'calm', 'festive'] as ArtworkMood[]).map((m) => {
@@ -905,6 +1024,12 @@ export function AdminPage() {
                         {work.isHero && (
                           <span className="text-[10px] tracking-[0.18em] uppercase text-[#B22222]">
                             HERO
+                          </span>
+                        )}
+                        {work.videoUrl && (
+                          <span className="inline-flex items-center gap-1 border border-[#E6E4DF] px-1.5 py-0.5 text-[10px] text-[#141414]">
+                            <Film className="h-2.5 w-2.5 text-[#B22222]" />
+                            VIDEO
                           </span>
                         )}
                       </div>
@@ -1267,6 +1392,230 @@ export function AdminPage() {
                 </div>
               )}
             </section>
+          </div>
+        )}
+
+        {/* TAB 4: SITE SETTINGS & PASSWORD CHANGE */}
+        {tab === 'settings' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Site Info Settings Form */}
+            <form
+              onSubmit={handleSaveSiteSettings}
+              className="lg:col-span-7 border border-[#E6E4DF] p-6 sm:p-8 space-y-5"
+            >
+              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E6E4DF]">
+                <Settings className="h-4 w-4 text-[#B22222]" />
+                <h2 className="font-serif-kr text-lg font-normal">
+                  사이트 기본 정보 및 SNS/연락처 설정
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    브랜드명 (영문 워드마크)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={settingsForm.brandName}
+                    onChange={(e) => updateSettingsField({ brandName: e.target.value })}
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    서브텍스트 (헤더·푸터)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={settingsForm.brandSubtext}
+                    onChange={(e) => updateSettingsField({ brandSubtext: e.target.value })}
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  작가 표기명
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.artistName}
+                  onChange={(e) => updateSettingsField({ artistName: e.target.value })}
+                  className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  작가 한 줄 소개 문구 (푸터 반영)
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={settingsForm.artistBio}
+                  onChange={(e) => updateSettingsField({ artistBio: e.target.value })}
+                  className="w-full border border-[#E6E4DF] bg-transparent p-2.5 text-sm leading-relaxed focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  클래스/출강 안내 문구
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.classGuide}
+                  onChange={(e) => updateSettingsField({ classGuide: e.target.value })}
+                  className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    Instagram 아이디
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={settingsForm.instagramHandle}
+                    onChange={(e) =>
+                      updateSettingsField({ instagramHandle: e.target.value })
+                    }
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    Instagram 연결 URL (새 창 이동)
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={settingsForm.instagramUrl}
+                    onChange={(e) => updateSettingsField({ instagramUrl: e.target.value })}
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    Contact 이메일 주소
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={settingsForm.contactEmail}
+                    onChange={(e) => updateSettingsField({ contactEmail: e.target.value })}
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#6B6965] mb-1">
+                    운영/수업 시간
+                  </label>
+                  <input
+                    type="text"
+                    value={settingsForm.classHours}
+                    onChange={(e) => updateSettingsField({ classHours: e.target.value })}
+                    className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 flex justify-end">
+                <button
+                  type="submit"
+                  className="bg-[#141414] px-7 py-3 text-xs tracking-[0.16em] uppercase text-[#FAF9F6] hover:bg-[#B22222] transition-colors cursor-pointer"
+                >
+                  사이트 설정 저장
+                </button>
+              </div>
+            </form>
+
+            {/* Admin Password Change Form */}
+            <form
+              onSubmit={handleChangePassword}
+              className="lg:col-span-5 border border-[#E6E4DF] p-6 sm:p-8 space-y-5"
+            >
+              <div className="flex items-center gap-2.5 pb-4 border-b border-[#E6E4DF]">
+                <ShieldCheck className="h-4 w-4 text-[#B22222]" />
+                <h2 className="font-serif-kr text-lg font-normal">
+                  관리자 비밀번호 변경
+                </h2>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[#6B6965]">
+                변경된 비밀번호는 브라우저 로컬 설정에 저장되며, 다음 로그인부터 즉시
+                적용됩니다.
+              </p>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  현재 비밀번호
+                </label>
+                <input
+                  type="password"
+                  required
+                  value={currentPwd}
+                  onChange={(e) => setCurrentPwd(e.target.value)}
+                  className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  새 비밀번호 (4자 이상)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={4}
+                  value={newPwd}
+                  onChange={(e) => setNewPwd(e.target.value)}
+                  className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-[#6B6965] mb-1">
+                  새 비밀번호 확인
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={4}
+                  value={confirmPwd}
+                  onChange={(e) => setConfirmPwd(e.target.value)}
+                  className="w-full border-b border-[#E6E4DF] bg-transparent py-2 text-sm focus:border-[#141414] focus:outline-none"
+                />
+              </div>
+
+              {pwdMsg && (
+                <p
+                  className={`text-xs ${
+                    pwdMsg.ok ? 'text-[#141414]' : 'text-[#B22222]'
+                  }`}
+                >
+                  {pwdMsg.text}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="w-full border border-[#141414] py-3 text-xs tracking-[0.16em] uppercase text-[#141414] hover:bg-[#141414] hover:text-[#FAF9F6] transition-colors cursor-pointer"
+              >
+                비밀번호 변경 저장
+              </button>
+            </form>
           </div>
         )}
       </div>

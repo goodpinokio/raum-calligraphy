@@ -1,5 +1,8 @@
 import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
+import { SiteSettingsProvider } from './context/SiteSettingsContext';
+import { useSiteSettings } from './context/useSiteSettings';
 import { MuseumLayout } from './components/layout/MuseumLayout';
+import { ExhibitionModeModal } from './components/viewer/ExhibitionModeModal';
 import { HomePage } from './pages/HomePage';
 import { WorksPage } from './pages/WorksPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
@@ -19,9 +22,11 @@ function KeyedJournalDetail() {
   return <JournalDetailPage key={id} />;
 }
 
-export function App() {
+function AppShell() {
+  const { isExhibitionOpen, exhibitionArtworkId, closeExhibition } = useSiteSettings();
+
   return (
-    <BrowserRouter>
+    <>
       <Routes>
         <Route path="/" element={<MuseumLayout />}>
           <Route index element={<HomePage />} />
@@ -34,7 +39,24 @@ export function App() {
           <Route path="admin" element={<AdminPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+
+      {isExhibitionOpen && (
+        <ExhibitionModeModal
+          initialArtworkId={exhibitionArtworkId}
+          onClose={closeExhibition}
+        />
+      )}
+    </>
+  );
+}
+
+export function App() {
+  return (
+    <SiteSettingsProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </SiteSettingsProvider>
   );
 }
 

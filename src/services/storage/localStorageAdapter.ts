@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SITE_SETTINGS,
   SEED_ARTWORKS,
   SEED_CLASS_INQUIRIES,
   SEED_INQUIRIES,
@@ -11,6 +12,7 @@ import type {
   ClassInquiry,
   InquiryStatus,
   JournalPost,
+  SiteSettings,
 } from './types';
 
 const KEYS = {
@@ -18,8 +20,12 @@ const KEYS = {
   JOURNAL: 'raum_archive_v2_journal',
   INQUIRIES: 'raum_archive_v2_inquiries',
   CLASS_INQUIRIES: 'raum_archive_v2_class_inquiries',
+  SETTINGS: 'raum_archive_v2_site_settings',
+  ADMIN_PASS: 'raum_archive_v2_admin_pass',
   SEEDED: 'raum_archive_v2_seeded',
 } as const;
+
+const DEFAULT_PASSCODE = '1234';
 
 function readStorage<T>(key: string, fallback: T): T {
   try {
@@ -48,6 +54,9 @@ function ensureSeeded(): void {
   }
   if (!localStorage.getItem(KEYS.CLASS_INQUIRIES)) {
     writeStorage(KEYS.CLASS_INQUIRIES, SEED_CLASS_INQUIRIES);
+  }
+  if (!localStorage.getItem(KEYS.SETTINGS)) {
+    writeStorage(KEYS.SETTINGS, DEFAULT_SITE_SETTINGS);
   }
   localStorage.setItem(KEYS.SEEDED, 'true');
 }
@@ -249,11 +258,45 @@ export const localStorageAdapter: ArchiveRepository = {
     );
   },
 
+  async getSiteSettings(): Promise<SiteSettings> {
+    ensureSeeded();
+    const saved = readStorage<Partial<SiteSettings>>(KEYS.SETTINGS, {});
+    return { ...DEFAULT_SITE_SETTINGS, ...saved };
+  },
+
+  async saveSiteSettings(settings: SiteSettings): Promise<SiteSettings> {
+    ensureSeeded();
+    const merged: SiteSettings = { ...DEFAULT_SITE_SETTINGS, ...settings };
+    writeStorage(KEYS.SETTINGS, merged);
+    return merged;
+  },
+
+  async verifyAdminPassword(password: string): Promise<boolean> {
+    const stored = localStorage.getItem(KEYS.ADMIN_PASS) || DEFAULT_PASSCODE;
+    return password === stored;
+  },
+
+  async changeAdminPassword(
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> {
+    const stored = localStorage.getItem(KEYS.ADMIN_PASS) || DEFAULT_PASSCODE;
+    if (currentPassword !== stored) {
+      return { ok: false, error: '현재 비밀번호가 일치하지 않습니다.' };
+    }
+    if (newPassword.trim().length < 4) {
+      return { ok: false, error: '새 비밀번호는 4자 이상으로 입력해 주세요.' };
+    }
+    localStorage.setItem(KEYS.ADMIN_PASS, newPassword.trim());
+    return { ok: true };
+  },
+
   async resetSeedData(): Promise<void> {
     writeStorage(KEYS.ARTWORKS, SEED_ARTWORKS);
     writeStorage(KEYS.JOURNAL, SEED_JOURNAL);
     writeStorage(KEYS.INQUIRIES, SEED_INQUIRIES);
     writeStorage(KEYS.CLASS_INQUIRIES, SEED_CLASS_INQUIRIES);
+    writeStorage(KEYS.SETTINGS, DEFAULT_SITE_SETTINGS);
     localStorage.setItem(KEYS.SEEDED, 'true');
   },
 };

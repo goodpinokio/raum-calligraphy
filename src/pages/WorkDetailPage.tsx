@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize } from 'lucide-react';
 import { archiveRepo, type Artwork } from '../services/storage';
+import { useSiteSettings } from '../context/useSiteSettings';
 import { ArtworkViewer2D } from '../components/viewer/ArtworkViewer2D';
 import { MoodStage } from '../components/viewer/MoodStage';
 import { StatusBadge } from '../components/common/StatusBadge';
@@ -19,6 +20,7 @@ type ViewMode = '2d' | '3d';
 
 export function WorkDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { settings, openExhibition } = useSiteSettings();
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('2d');
@@ -127,12 +129,27 @@ export function WorkDetailPage() {
               </button>
             </div>
 
-            <StatusBadge status={artwork.status} dark />
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => openExhibition(artwork.id)}
+                className="inline-flex items-center gap-1.5 border border-[#333333] px-3 py-1 text-[10px] tracking-[0.14em] text-[#F5F5F2] hover:border-[#B22222] hover:text-[#B22222] transition-colors cursor-pointer"
+              >
+                <Maximize className="h-3 w-3" />
+                전시관 모드
+              </button>
+              <StatusBadge status={artwork.status} dark />
+            </div>
           </div>
 
           <div className="pt-4">
             {viewMode === '2d' ? (
-              <ArtworkViewer2D imageUrl={artwork.imageUrl} title={artwork.title} />
+              <ArtworkViewer2D
+                imageUrl={artwork.imageUrl}
+                videoUrl={artwork.videoUrl}
+                title={artwork.title}
+                mood={artwork.mood}
+              />
             ) : (
               <Suspense
                 fallback={
@@ -202,7 +219,7 @@ export function WorkDetailPage() {
                     Museum Caption
                   </p>
                   <p className="mt-1 font-serif-kr text-base font-medium">
-                    작가 신순애 (라움 RAUM)
+                    작가 {settings.artistName}
                   </p>
                 </div>
                 <RedSealStamp size={46} />

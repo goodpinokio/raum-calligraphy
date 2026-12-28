@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { RedSealStamp } from '../components/common/RedSealStamp';
+import { useSiteSettings } from '../context/useSiteSettings';
 
 const EXHIBITIONS = [
   { year: '2026', title: '제4회 개인전 《짧지만 다채로운 계절》', venue: '갤러리 라움 스페이스' },
@@ -11,6 +12,7 @@ const EXHIBITIONS = [
 ];
 
 export function AboutPage() {
+  const { settings } = useSiteSettings();
   return (
     <div className="bg-[#FAF9F6] text-[#141414]">
       {/* Dark Opening Portrait Band */}
@@ -24,7 +26,7 @@ export function AboutPage() {
                   SHIN SOON-AE
                 </p>
                 <p className="mt-2 font-serif-kr text-lg text-[#9C9A95]">
-                  라움(RAUM) · 수채화 캘리그래피 작가 겸 강사 신순애
+                  {settings.brandSubtext} · {settings.classGuide}
                 </p>
               </div>
             </div>

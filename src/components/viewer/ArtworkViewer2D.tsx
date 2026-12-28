@@ -1,15 +1,25 @@
 import { useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { Maximize2, Pause, Play, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import type { ArtworkMood } from '../../services/storage/types';
+import { LiveArtworkSurface } from './LiveArtworkSurface';
 
 interface ArtworkViewer2DProps {
   imageUrl: string;
+  videoUrl?: string;
   title: string;
+  mood: ArtworkMood;
 }
 
-export function ArtworkViewer2D({ imageUrl, title }: ArtworkViewer2DProps) {
+export function ArtworkViewer2D({
+  imageUrl,
+  videoUrl,
+  title,
+  mood,
+}: ArtworkViewer2DProps) {
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [liveMotion, setLiveMotion] = useState(Boolean(videoUrl));
   const dragStartRef = useRef({ x: 0, y: 0, ox: 0, oy: 0 });
 
   const clampScale = (next: number) => Math.min(3.5, Math.max(1, Number(next.toFixed(2))));
@@ -19,6 +29,9 @@ export function ArtworkViewer2D({ imageUrl, title }: ArtworkViewer2DProps) {
     setScale(clamped);
     if (clamped === 1) {
       setOffset({ x: 0, y: 0 });
+    } else if (liveMotion) {
+      // Pause motion while inspecting fine brush details
+      setLiveMotion(false);
     }
   };
 
@@ -70,9 +83,17 @@ export function ArtworkViewer2D({ imageUrl, title }: ArtworkViewer2DProps) {
     }
   };
 
+  const handleToggleLiveMotion = () => {
+    const next = !liveMotion;
+    if (next && scale > 1) {
+      handleReset();
+    }
+    setLiveMotion(next);
+  };
+
   return (
     <div>
-      {/* Dark Gallery Canvas Stage so Watercolor Glows */}
+      {/* Dark Gallery Canvas Stage */}
       <div
         onWheel={handleWheel}
         onPointerDown={handlePointerDown}
@@ -85,27 +106,54 @@ export function ArtworkViewer2D({ imageUrl, title }: ArtworkViewer2DProps) {
         }`}
         style={{ touchAction: scale > 1 ? 'none' : 'pan-y' }}
       >
-        <img
-          src={imageUrl}
-          alt={title}
-          draggable={false}
-          className="max-h-full max-w-full object-contain transition-transform duration-150 ease-out"
-          style={{
-            transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-            transitionDuration: dragging ? '0ms' : '180ms',
-          }}
+        <LiveArtworkSurface
+          imageUrl={imageUrl}
+          videoUrl={videoUrl}
+          title={title}
+          mood={mood}
+          liveMotion={liveMotion && scale === 1}
+          className="h-full w-full"
+          imgClassName="max-h-full max-w-full object-contain transition-transform duration-150 ease-out"
+          imgStyle={
+            scale > 1
+              ? {
+                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+                  transitionDuration: dragging ? '0ms' : '180ms',
+                }
+              : undefined
+          }
         />
 
-        <div className="pointer-events-none absolute top-4 left-4 text-[10px] tracking-[0.22em] uppercase text-[#F5F5F2]/75">
-          {scale.toFixed(1)}× {scale > 1 ? 'DETAIL ZOOM' : 'ORIGINAL SCALE'}
+        <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-3 text-[10px] tracking-[0.22em] uppercase text-[#F5F5F2]/75">
+          <span>{scale.toFixed(1)}× {scale > 1 ? 'DETAIL ZOOM' : 'ORIGINAL SCALE'}</span>
+          {liveMotion && scale === 1 && (
+            <span className="inline-flex items-center gap-1 text-[#F6C453]">
+              <Sparkles className="h-3 w-3" />
+              LIVE ART
+            </span>
+          )}
         </div>
       </div>
 
       {/* Minimalist Hairline Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#262626] pt-4 text-[#9C9A95]">
-        <p className="text-[11px]">
-          더블클릭 또는 슬라이더로 수채 번짐과 먹의 붓결을 확대해 보세요.
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={handleToggleLiveMotion}
+            className={`inline-flex items-center gap-2 border px-3 py-1.5 text-[11px] tracking-[0.12em] transition-colors cursor-pointer ${
+              liveMotion
+                ? 'border-[#B22222] bg-[#B22222] text-[#FAF9F6]'
+                : 'border-[#333333] text-[#F5F5F2] hover:border-[#F5F5F2]'
+            }`}
+          >
+            {liveMotion ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+            {liveMotion ? '움직임 끄기' : '움직임 켜기'}
+          </button>
+          <p className="text-[11px] hidden sm:block">
+            더블클릭 또는 슬라이더로 수채 번짐과 먹의 붓결을 확대해 보세요.
+          </p>
+        </div>
 
         <div className="flex items-center gap-3">
           <button

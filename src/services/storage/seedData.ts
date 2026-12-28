@@ -1,4 +1,23 @@
-import type { AcquisitionInquiry, Artwork, ClassInquiry, JournalPost } from './types';
+import type {
+  AcquisitionInquiry,
+  Artwork,
+  ClassInquiry,
+  JournalPost,
+  SiteSettings,
+} from './types';
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  brandName: 'RAUM',
+  brandSubtext: '라움 · 신순애',
+  artistName: '신순애 (Shin Soon-ae)',
+  artistBio:
+    '따뜻한 수채의 번짐과 힘 있는 먹글씨, 그리고 붉은 낙관의 여운을 기록하는 수채화 캘리그래피 작가 겸 강사 신순애의 아트북 아카이브입니다.',
+  classGuide: '수채화 캘리그래피 정규반 · 원데이 · 기관 출강',
+  instagramHandle: '@raum_shinsunae',
+  instagramUrl: 'https://www.instagram.com/raum_shinsunae/',
+  contactEmail: 'raum.studio@archive.kr',
+  classHours: '화–토 10:30 – 19:00 (예약제)',
+};
 
 export const SEED_ARTWORKS: Artwork[] = [
   {

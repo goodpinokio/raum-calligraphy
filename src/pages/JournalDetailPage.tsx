@@ -4,9 +4,11 @@ import { ArrowLeft } from 'lucide-react';
 import { archiveRepo, type JournalPost } from '../services/storage';
 import { RedSealStamp } from '../components/common/RedSealStamp';
 import { formatDateKr } from '../utils/format';
+import { useSiteSettings } from '../context/useSiteSettings';
 
 export function JournalDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { settings } = useSiteSettings();
   const [post, setPost] = useState<JournalPost | undefined>();
   const [loading, setLoading] = useState(true);
 
@@ -105,8 +107,8 @@ export function JournalDetailPage() {
           <div className="flex items-center gap-4">
             <RedSealStamp size={38} />
             <div>
-              <p className="font-serif-kr text-sm font-medium">작가 신순애 (라움 RAUM)</p>
-              <p className="text-xs text-[#6B6965]">Watercolor Calligraphy Atelier</p>
+              <p className="font-serif-kr text-sm font-medium">작가 {settings.artistName}</p>
+              <p className="text-xs text-[#6B6965]">{settings.brandSubtext}</p>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Download, Menu, X } from 'lucide-react';
+import { Download, Maximize, Menu, X } from 'lucide-react';
+import { useSiteSettings } from '../../context/useSiteSettings';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
 ];
 
 export function MuseumLayout() {
+  const { settings, openExhibition } = useSiteSettings();
   const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const location = useLocation();
@@ -49,15 +51,15 @@ export function MuseumLayout() {
         <div className="mx-auto max-w-6xl px-6 sm:px-10 h-16 flex items-center justify-between">
           <Link to="/" className="group flex items-baseline gap-3">
             <span className="font-display text-2xl sm:text-[26px] font-normal tracking-[0.24em] text-[#141414]">
-              RAUM
+              {settings.brandName}
             </span>
             <span className="text-[10px] tracking-[0.14em] text-[#6B6965] group-hover:text-[#B22222] transition-colors">
-              라움 신순애
+              {settings.brandSubtext}
             </span>
           </Link>
 
           {/* Right Minimal Navigation */}
-          <nav className="hidden md:flex items-center gap-10">
+          <nav className="hidden md:flex items-center gap-9">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -81,6 +83,15 @@ export function MuseumLayout() {
               </NavLink>
             ))}
 
+            <button
+              type="button"
+              onClick={() => openExhibition()}
+              className="inline-flex items-center gap-1.5 border border-[#E6E4DF] px-3 py-1.5 text-[10px] tracking-[0.16em] text-[#141414] hover:border-[#141414] hover:bg-[#121212] hover:text-[#FAF9F6] transition-colors cursor-pointer"
+            >
+              <Maximize className="h-3 w-3" />
+              전시관 모드
+            </button>
+
             {installPrompt && (
               <button
                 type="button"
@@ -93,19 +104,29 @@ export function MuseumLayout() {
             )}
           </nav>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() =>
-              setMenuOpenPath((prev) =>
-                prev === location.pathname ? null : location.pathname
-              )
-            }
-            aria-label="메뉴 열기"
-            className="md:hidden p-2 -mr-2 text-[#141414] hover:text-[#B22222] transition-colors cursor-pointer"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile Controls */}
+          <div className="md:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openExhibition()}
+              aria-label="전시관 모드"
+              className="border border-[#E6E4DF] px-2.5 py-1 text-[10px] tracking-[0.12em] text-[#141414]"
+            >
+              전시관 모드
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setMenuOpenPath((prev) =>
+                  prev === location.pathname ? null : location.pathname
+                )
+              }
+              aria-label="메뉴 열기"
+              className="p-2 -mr-2 text-[#141414] hover:text-[#B22222] transition-colors cursor-pointer"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
@@ -153,20 +174,19 @@ export function MuseumLayout() {
         <Outlet />
       </main>
 
-      {/* Minimalist Editorial Footer */}
+      {/* Minimalist Editorial Footer (Dynamic Site Settings) */}
       <footer className="border-t border-[#E6E4DF] bg-[#FAF9F6] text-[#141414]">
         <div className="mx-auto max-w-6xl px-6 sm:px-10 py-14 sm:py-20">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#E6E4DF]">
             <div className="md:col-span-5 space-y-4">
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-2xl tracking-[0.24em] font-normal">
-                  RAUM
+                  {settings.brandName}
                 </span>
-                <span className="text-xs text-[#6B6965]">라움 · 신순애</span>
+                <span className="text-xs text-[#6B6965]">{settings.brandSubtext}</span>
               </div>
               <p className="text-xs leading-[1.9] text-[#6B6965] max-w-sm">
-                따뜻한 수채의 번짐과 힘 있는 먹글씨, 그리고 붉은 낙관의 여운을
-                기록하는 수채화 캘리그래피 작가 겸 강사 신순애의 아트북 아카이브입니다.
+                {settings.artistBio}
               </p>
             </div>
 
@@ -174,9 +194,27 @@ export function MuseumLayout() {
               <p className="text-[10px] uppercase tracking-[0.22em] text-[#141414] mb-3">
                 Artist &amp; Atelier
               </p>
-              <p>수채화 캘리그래피 정규반 · 원데이 · 기관 출강</p>
-              <p>Instagram: @raum_shinsunae</p>
-              <p>Contact: raum.studio@archive.kr</p>
+              <p>{settings.classGuide}</p>
+              <p>
+                Instagram:{' '}
+                <a
+                  href={settings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#141414] hover:text-[#B22222] underline underline-offset-4 transition-colors"
+                >
+                  {settings.instagramHandle}
+                </a>
+              </p>
+              <p>
+                Contact:{' '}
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="hover:text-[#141414] transition-colors"
+                >
+                  {settings.contactEmail}
+                </a>
+              </p>
             </div>
 
             <div className="md:col-span-3 flex flex-col items-start md:items-end justify-between gap-5">
@@ -204,7 +242,9 @@ export function MuseumLayout() {
           </div>
 
           <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#6B6965]">
-            <p>© 2026 RAUM — Shin Soon-ae. All rights reserved.</p>
+            <p>
+              © 2026 {settings.brandName} — {settings.artistName}. All rights reserved.
+            </p>
             <p>Digital Art Book &amp; Contemporary Calligraphy Archive (PWA)</p>
           </div>
         </div>

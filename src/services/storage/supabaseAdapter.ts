@@ -37,5 +37,9 @@ export const supabaseAdapter: ArchiveRepository = {
   getClassInquiries: async () => notConfigured('getClassInquiries'),
   createClassInquiry: async () => notConfigured('createClassInquiry'),
   deleteClassInquiry: async () => notConfigured('deleteClassInquiry'),
+  getSiteSettings: async () => notConfigured('getSiteSettings'),
+  saveSiteSettings: async () => notConfigured('saveSiteSettings'),
+  verifyAdminPassword: async () => notConfigured('verifyAdminPassword'),
+  changeAdminPassword: async () => notConfigured('changeAdminPassword'),
   resetSeedData: async () => notConfigured('resetSeedData'),
 };

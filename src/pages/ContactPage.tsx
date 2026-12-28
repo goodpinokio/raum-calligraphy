@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import { archiveRepo, type ClassInquiryType } from '../services/storage';
+import { useSiteSettings } from '../context/useSiteSettings';
 
 const CURRICULUM = [
   {
@@ -21,6 +22,7 @@ const CURRICULUM = [
 ];
 
 export function ContactPage() {
+  const { settings } = useSiteSettings();
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [inquiryType, setInquiryType] = useState<ClassInquiryType>('정규반·원데이');
@@ -90,24 +92,41 @@ export function ContactPage() {
               Studio Information
             </p>
             <h2 className="font-serif-kr text-2xl font-normal">
-              라움(RAUM) 아틀리에
+              {settings.brandSubtext} 아틀리에
             </h2>
+            <p className="text-xs leading-relaxed text-[#6B6965]">{settings.classGuide}</p>
             <dl className="divide-y divide-[#E6E4DF] border-t border-b border-[#E6E4DF] text-xs">
               <div className="py-3.5 flex justify-between">
                 <dt className="text-[#6B6965]">작가 · 강사</dt>
-                <dd>신순애 (Shin Soon-ae)</dd>
+                <dd>{settings.artistName}</dd>
               </div>
               <div className="py-3.5 flex justify-between">
                 <dt className="text-[#6B6965]">Instagram</dt>
-                <dd>@raum_shinsunae</dd>
+                <dd>
+                  <a
+                    href={settings.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#B22222] underline underline-offset-4 transition-colors"
+                  >
+                    {settings.instagramHandle}
+                  </a>
+                </dd>
               </div>
               <div className="py-3.5 flex justify-between">
                 <dt className="text-[#6B6965]">Email</dt>
-                <dd>raum.studio@archive.kr</dd>
+                <dd>
+                  <a
+                    href={`mailto:${settings.contactEmail}`}
+                    className="hover:text-[#B22222] transition-colors"
+                  >
+                    {settings.contactEmail}
+                  </a>
+                </dd>
               </div>
               <div className="py-3.5 flex justify-between">
                 <dt className="text-[#6B6965]">Class Hours</dt>
-                <dd>화–토 10:30 – 19:00 (예약제)</dd>
+                <dd>{settings.classHours}</dd>
               </div>
             </dl>
           </div>

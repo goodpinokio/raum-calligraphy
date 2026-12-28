@@ -6,8 +6,10 @@ import { HeroFrame3D } from '../components/viewer/HeroFrame3D';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { RedSealStamp } from '../components/common/RedSealStamp';
 import { formatDateKr, formatKrw } from '../utils/format';
+import { useSiteSettings } from '../context/useSiteSettings';
 
 export function HomePage() {
+  const { settings } = useSiteSettings();
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [posts, setPosts] = useState<JournalPost[]>([]);
 
@@ -41,7 +43,7 @@ export function HomePage() {
 
               <div className="space-y-4">
                 <p className="font-display text-5xl sm:text-6xl lg:text-7xl font-light tracking-[0.18em] text-[#F5F5F2]">
-                  RAUM
+                  {settings.brandName}
                 </p>
                 <h1 className="font-serif-kr text-2xl sm:text-3xl lg:text-[34px] font-light leading-[1.45] text-[#F5F5F2]">
                   짧지만 다채로운 계절의 기록
@@ -49,9 +51,7 @@ export function HomePage() {
               </div>
 
               <p className="text-xs sm:text-sm leading-[1.9] text-[#9C9A95] max-w-md">
-                따뜻한 수채의 번짐 위로 힘 있는 먹글씨와 붉은 낙관을 남기는
-                작가 신순애의 디지털 아트북. 빛과 색의 여운을 전시장처럼
-                감상하세요.
+                {settings.artistBio}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-7">

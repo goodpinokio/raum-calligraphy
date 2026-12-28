@@ -104,6 +104,100 @@
   animation: raumSpotlightPulse 11s ease-in-out infinite;
 }
 
+/* Live Art Mode (Zero-API Motion Effects) */
+@keyframes liveWarmKenBurns {
+  0% {
+    transform: scale(1) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.075) translate(-1.4%, -1.2%);
+  }
+  100% {
+    transform: scale(1) translate(0%, 0%);
+  }
+}
+
+@keyframes liveWarmGlowSweep {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate(-12%, -10%) scale(0.95);
+  }
+  50% {
+    opacity: 0.52;
+    transform: translate(10%, 8%) scale(1.1);
+  }
+}
+
+@keyframes liveCalmBreathing {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.028);
+  }
+}
+
+@keyframes liveInkMote {
+  0% {
+    transform: translateY(16px) translateX(0px) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.38;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateY(-28px) translateX(10px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes liveFestiveFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) rotate(0.45deg) scale(1.018);
+  }
+}
+
+@keyframes liveSparkleTwinkle {
+  0%, 100% {
+    opacity: 0.1;
+    transform: scale(0.75) translateY(0px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.2) translateY(-10px);
+  }
+}
+
+.live-warm-img {
+  animation: liveWarmKenBurns 18s ease-in-out infinite;
+}
+
+.live-warm-flare {
+  animation: liveWarmGlowSweep 12s ease-in-out infinite;
+}
+
+.live-calm-img {
+  animation: liveCalmBreathing 9s ease-in-out infinite;
+}
+
+.live-ink-mote {
+  animation: liveInkMote 8s ease-in-out infinite;
+}
+
+.live-festive-img {
+  animation: liveFestiveFloat 7.5s ease-in-out infinite;
+}
+
+.live-sparkle {
+  animation: liveSparkleTwinkle 5s ease-in-out infinite;
+}
+
 /* Minimal Museum Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
